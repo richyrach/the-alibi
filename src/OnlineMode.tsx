@@ -96,14 +96,28 @@ export default function OnlineMode({ onBack }: { onBack: () => void }) {
   async function sendMessage(event: FormEvent) {
     event.preventDefault();
     if (!supabase || !room || !me || !message.trim()) return;
-    await supabase.from("room_messages").insert({
+    const body = message.trim().slice(0, 500);
+    setMessage("");
+    const { data, error: sendError } = await supabase.from("room_messages").insert({
       room_id: room.id,
       user_id: userId,
       player_name: me.name,
-      body: message.trim().slice(0, 500),
+      body,
       kind: "chat",
-    });
-    setMessage("");
+    }).select().single();
+    if (sendError) {
+      setMessage(body);
+      setError(`Message failed: ${sendError.message}`);
+      return;
+    }
+    if (data) {
+      setMessages((current) =>
+        current.some((item) => item.id === data.id)
+          ? current
+          : [...current, data as Message],
+      );
+    }
+    await refresh(room.id);
   }
 
   async function vote() {

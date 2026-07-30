@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import OnlineMode from "./OnlineMode";
 import "./globals.css";
 
 type Mode = "quick" | "hunt";
@@ -97,6 +98,7 @@ function shuffled<T>(items: T[]) {
 }
 
 export default function Home() {
+  const [experience, setExperience] = useState<"choose" | "local" | "online">("choose");
   const [phase, setPhase] = useState<Phase>("setup");
   const [players, setPlayers] = useState(["Alex", "Sam", "Jordan"]);
   const [draftName, setDraftName] = useState("");
@@ -319,6 +321,24 @@ export default function Home() {
     setVoterIndex(0);
   }
 
+  if (experience === "online") return <OnlineMode onBack={() => setExperience("choose")} />;
+
+  if (experience === "choose") {
+    return (
+      <main>
+        <header><div><span className="eyebrow">PASS-THE-PHONE PARTY MYSTERY</span><h1>The Alibi</h1></div></header>
+        <section className="machine">
+          <img className="game-poster" src={`${import.meta.env.BASE_URL}og.png`} alt="The Alibi — Whose story breaks first?" />
+          <p className="step">CHOOSE A MODE</p>
+          <div className="entry-grid">
+            <button onClick={() => setExperience("local")}><small>SAME ROOM</small><strong>Local Party</strong><span>Pass one phone and talk face to face.</span></button>
+            <button onClick={() => setExperience("online")}><small>ANYWHERE</small><strong>Online Match</strong><span>Matchmake, chat, investigate, and vote.</span></button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main>
       <header>
@@ -326,7 +346,7 @@ export default function Home() {
           <span className="eyebrow">PASS-THE-PHONE PARTY MYSTERY</span>
           <h1>The Alibi</h1>
         </div>
-        <span className="phase-label">{mode === "quick" ? "quick case" : `hunt · r${round}`}</span>
+        <button onClick={() => setExperience("choose")}>Modes</button>
       </header>
 
       <section className="machine">

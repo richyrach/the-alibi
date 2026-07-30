@@ -14,7 +14,18 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "The Alibi — Party Game Prototype",
-  description: "A pass-the-device mystery party game.",
+  description: "An offline pass-the-device mystery with linked alibis, secret culprits, and a detective hunt mode.",
+  openGraph: {
+    title: "The Alibi",
+    description: "Whose story breaks first?",
+    images: [{ url: "/og.png", width: 1733, height: 908 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Alibi",
+    description: "Whose story breaks first?",
+    images: ["/og.png"],
+  },
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

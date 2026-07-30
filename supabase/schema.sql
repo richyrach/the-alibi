@@ -90,11 +90,15 @@ end $$;
 create or replace function public.create_game_room(p_name text)
 returns uuid language plpgsql security definer set search_path = public
 as $$
-declare v_room_id uuid;
+declare
+  v_room_id uuid;
+  v_code text;
 begin
   if auth.uid() is null then raise exception 'Sign in required'; end if;
+  v_code := new_room_code();
   insert into game_rooms(code, host_id, is_public)
-  values (new_room_code(), auth.uid(), false) returning id into v_room_id;
+  values (v_code, auth.uid(), false);
+  select id into v_room_id from game_rooms where code = v_code;
   insert into room_players(room_id, user_id, name) values (v_room_id, auth.uid(), trim(p_name));
   return v_room_id;
 end $$;
@@ -115,7 +119,9 @@ end $$;
 create or replace function public.find_online_match(p_name text)
 returns uuid language plpgsql security definer set search_path = public
 as $$
-declare v_room_id uuid;
+declare
+  v_room_id uuid;
+  v_code text;
 begin
   select r.id into v_room_id
   from game_rooms r
@@ -124,8 +130,10 @@ begin
   order by r.created_at limit 1 for update skip locked;
 
   if v_room_id is null then
+    v_code := new_room_code();
     insert into game_rooms(code, host_id, is_public)
-    values (new_room_code(), auth.uid(), true) returning id into v_room_id;
+    values (v_code, auth.uid(), true);
+    select id into v_room_id from game_rooms where code = v_code;
   end if;
   insert into room_players(room_id, user_id, name) values (v_room_id, auth.uid(), trim(p_name))
   on conflict (room_id, user_id) do update set name = excluded.name;

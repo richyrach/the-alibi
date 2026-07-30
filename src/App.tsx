@@ -1,6 +1,5 @@
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
+import "./globals.css";
 
 type Mode = "quick" | "hunt";
 type Role = "Culprit" | "Innocent" | "Detective";
@@ -324,7 +323,7 @@ export default function Home() {
     <main>
       <header>
         <div>
-          <span className="eyebrow">OFFLINE PARTY MYSTERY · NO API</span>
+          <span className="eyebrow">PASS-THE-PHONE PARTY MYSTERY</span>
           <h1>The Alibi</h1>
         </div>
         <span className="phase-label">{mode === "quick" ? "quick case" : `hunt · r${round}`}</span>
@@ -334,6 +333,7 @@ export default function Home() {
         {phase === "setup" && (
           <>
             <p className="step">01 — Player setup</p>
+            <img className="game-poster" src={`${import.meta.env.BASE_URL}og.png`} alt="The Alibi — Whose story breaks first?" />
             <h2>Who is playing?</h2>
             <p>Add 3–12 players. The game automatically recommends a mode for your group size.</p>
             <div className="mode-switch" aria-label="Game mode">
@@ -526,7 +526,7 @@ export default function Home() {
       </section>
 
       <footer>
-        <span>LOCAL GAME ENGINE · ZERO API COST</span>
+        <span>WHOSE STORY BREAKS FIRST?</span>
         <span>v0.2</span>
       </footer>
     </main>

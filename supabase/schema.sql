@@ -1,5 +1,3 @@
-create extension if not exists pgcrypto;
-
 create table if not exists public.game_rooms (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
@@ -83,7 +81,7 @@ as $$
 declare result text;
 begin
   loop
-    result := upper(substr(encode(gen_random_bytes(5), 'hex'), 1, 6));
+    result := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
     exit when not exists(select 1 from game_rooms where code = result);
   end loop;
   return result;
